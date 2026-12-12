@@ -26,9 +26,18 @@ export class Interface {
 
   constructor(actions: UIActions) {
     this.actions = actions;
+    // WO-EIRA-ART-01 R1.0 B05: painted UI panels via CSS variables so the
+    // Vite base path stays correct on sub-path deployments. DOM structure
+    // and Korean labels are unchanged.
+    const ui = new URL(import.meta.env.BASE_URL + 'assets/ui/', document.baseURI).href;
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--ui-title-bg', `url("${ui}title-bg.png")`);
+    rootStyle.setProperty('--ui-hud-panel', `url("${ui}hud-panel.png")`);
+    rootStyle.setProperty('--ui-dialog-panel', `url("${ui}dialog-panel.png")`);
+    rootStyle.setProperty('--ui-stage-banner', `url("${ui}stage-banner.png")`);
     document.querySelector('#app')!.innerHTML = `
   <div class="shell">
-   <header class="masthead"><a class="wordmark" href="./" aria-label="Valkyrie home"><span class="rune">ᛉ</span> VALKYRIE<span class="edition">THE ASHEN GATE</span></a><div class="header-right"><div class="header-actions"><a id="hub-button" class="hub-link" href="${HUB_URL}">게임 허브로</a><button id="settings-button" aria-label="Settings">⚙</button></div><span class="status-dot"></span> LOCAL ARCADE <span class="version">VOL. 01 — 2026</span></div></header>
+   <header class="masthead"><a class="wordmark" href="./" aria-label="Valkyrie home"><img class="logo-mark" src="${import.meta.env.BASE_URL}assets/ui/logo-mark.png" alt="" /> VALKYRIE<span class="edition">THE ASHEN GATE</span></a><div class="header-right"><div class="header-actions"><a id="hub-button" class="hub-link" href="${HUB_URL}">게임 허브로</a><button id="settings-button" aria-label="Settings">⚙</button></div><span class="status-dot"></span> LOCAL ARCADE <span class="version">VOL. 01 — 2026</span></div></header>
    <section class="chapter-heading"><div><div class="eyebrow">A FORGOTTEN REALM. AN UNBROKEN OATH.</div><h1 id="chapter-title">The Ashen Gate<span class="chapter-number"> / I</span></h1></div><div class="chapter-meta"><span class="small-rune">◇</span><div>STORY MODE<small>1 PLAYER · KEYBOARD</small></div></div></section>
    <section id="stage" aria-label="Valkyrie game"><div id="game"></div><div class="screen-vignette"></div>
     <div id="hud" hidden><div class="player-hud"><div class="portrait"><span>ᛉ</span><img src="${import.meta.env.BASE_URL}assets/sd-v3/portrait.png" alt="Eira" /></div><div class="vital"><div class="hud-label">EIRA <span id="weapon-label">SWORD</span></div><div class="hp-track"><div id="hp-fill"></div></div><div class="hp-caption"><span id="hp-text"></span><span>VITALITY</span></div><div id="roll-meter" role="progressbar" aria-label="Dodge recharge" aria-valuemin="0" aria-valuemax="100"><div id="roll-fill"></div></div><div class="roll-caption">DODGE <span id="roll-label">READY</span></div></div></div><div class="wave-hud"><span id="wave-label"></span><small id="wave-name"></small></div><button id="pause-button" class="icon-button" aria-label="Pause game">Ⅱ</button><div id="combo" hidden><strong></strong><span>HIT COMBO</span></div><div id="boss-hud" hidden><div class="hud-label"><span id="boss-name">HROTH, THE HOLLOW KING</span> <span id="boss-phase"></span></div><div class="hp-track"><div id="boss-fill"></div></div></div><div id="reinforcement-warning" hidden>⚠ REINFORCEMENTS INCOMING</div><div id="travel-hint">FOLLOW THE FALLEN LIGHT <span>→</span></div></div>

@@ -11,19 +11,20 @@ export class MonasteryView {
     const backdrop = scene.add.graphics().setDepth(-46);
     for (const section of monasterySections) {
       backdrop
-        .fillStyle(section.color)
+        // Translucent so the B02 painted layers stay visible behind set dressing.
+        .fillStyle(section.color, 0.28)
         .fillRect(section.start, 0, section.end - section.start, 540);
       for (let x = section.start; x < section.end; x += 106) {
         backdrop
-          .fillStyle(0x17252d, 0.88)
+          .fillStyle(0x17252d, 0.45)
           .fillRect(x + 10, 105, 54, 205)
-          .lineStyle(5, 0x81918c, 0.85)
+          .lineStyle(5, 0x81918c, 0.5)
           .strokeRect(x + 10, 105, 54, 205)
           .lineStyle(2, 0x445c60)
           .lineBetween(x + 37, 108, x + 37, 308);
       }
       const floor = scene.add.graphics().setDepth(-19);
-      floor.fillStyle(0x375055).fillRect(section.start, 330, section.end - section.start, 159);
+      floor.fillStyle(0x375055, 0.55).fillRect(section.start, 330, section.end - section.start, 159);
       for (let x = section.start + 12; x < section.end; x += 48)
         floor.lineStyle(1, 0xa3c1ba, 0.2).lineBetween(x, 335, x - 20, 486);
       scene.add
@@ -34,7 +35,7 @@ export class MonasteryView {
         })
         .setDepth(-18);
     }
-    const props = scene.add.graphics().setDepth(-17);
+    const props = scene.add.graphics().setDepth(-17).setAlpha(0.55);
     for (const x of [7310, 7880, 8420, 9010, 9700]) {
       props
         .fillStyle(0x15252b)

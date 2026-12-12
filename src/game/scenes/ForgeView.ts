@@ -10,11 +10,12 @@ export class ForgeView {
     const backdrop = scene.add.graphics().setDepth(-45);
     for (const section of forgeSections) {
       backdrop
-        .fillStyle(section.color)
+        // Translucent so the B02 painted layers stay visible behind set dressing.
+        .fillStyle(section.color, 0.28)
         .fillRect(section.start, 0, section.end - section.start, 540);
       for (let x = section.start; x < section.end; x += 88)
         for (let y = 16; y < 330; y += 36) {
-          backdrop.lineStyle(2, 0x111b22, 0.55).strokeRect(x + (y % 72 ? 0 : -44), y, 84, 32);
+          backdrop.lineStyle(2, 0x111b22, 0.18).strokeRect(x + (y % 72 ? 0 : -44), y, 84, 32);
         }
       scene.add
         .text(section.start + 55, 145, section.name, {
@@ -25,7 +26,7 @@ export class ForgeView {
         .setDepth(-26);
       const floor = scene.add.graphics().setDepth(-19);
       floor
-        .fillStyle(section.start === 5580 ? 0x34545a : 0x4c4140)
+        .fillStyle(section.start === 5580 ? 0x34545a : 0x4c4140, 0.55)
         .beginPath()
         .moveTo(section.start, stageDepth(section.start)[0]);
       for (const p of depthProfile)
@@ -42,7 +43,7 @@ export class ForgeView {
           if (y >= stageDepth(x)[0]) floor.lineBetween(x - 16, y, x + 40, y);
       }
     }
-    const props = scene.add.graphics().setDepth(-27);
+    const props = scene.add.graphics().setDepth(-27).setAlpha(0.65);
     // Entry arch and stockhouse crates sit behind the walkable floor.
     props.lineStyle(14, 0x8d7658).strokeRect(3660, 170, 100, 155);
     for (const x of [4300, 4470, 4660]) {

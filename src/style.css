@@ -65,6 +65,11 @@ button:hover {
   color: var(--gold);
   line-height: 1;
 }
+.logo-mark {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
 .edition {
   border-left: 1px solid #5b675c;
   padding-left: 18px;
@@ -97,7 +102,10 @@ button:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 31px 0 25px;
+  padding: 31px 18px 25px;
+  background-image: var(--ui-stage-banner);
+  background-size: cover;
+  background-position: center;
 }
 .eyebrow {
   font-size: 9px;
@@ -181,7 +189,9 @@ canvas {
   inset: 0;
 }
 .title-overlay {
-  background: linear-gradient(90deg, #0d2029e8 0%, #0d2029c7 27%, #0d202948 57%, transparent 80%);
+  background:
+    linear-gradient(90deg, #0d2029e8 0%, #0d2029c7 27%, #0d202948 57%, transparent 80%),
+    var(--ui-title-bg) center / cover no-repeat;
 }
 .title-content {
   position: absolute;
@@ -466,7 +476,12 @@ input[type='range'] {
 .player-hud {
   display: flex;
   gap: 10px;
-  width: 230px;
+  width: 248px;
+  padding: 9px 12px;
+  margin: -9px 0 0 -12px;
+  background-image: var(--ui-hud-panel);
+  background-size: cover;
+  background-position: center;
   transform: scale(var(--hud-scale, 1));
   transform-origin: top left;
 }
@@ -516,6 +531,10 @@ input[type='range'] {
   margin-top: 5px;
 }
 .wave-hud {
+  padding: 8px 26px 10px;
+  background-image: var(--ui-hud-panel);
+  background-size: cover;
+  background-position: center;
   position: absolute;
   top: calc(var(--hud-edge, 24px) + var(--wave-top-shift, 0px) + 3px);
   left: 50%;
@@ -600,6 +619,10 @@ input[type='range'] {
 }
 .menu-card {
   text-align: center;
+  padding: 34px 52px;
+  background-image: var(--ui-dialog-panel);
+  background-size: cover;
+  background-position: center;
 }
 .menu-rune {
   font-size: 44px;
@@ -630,7 +653,9 @@ input[type='range'] {
 dialog {
   max-width: 550px;
   padding: 42px;
-  background: #14242b;
+  background:
+    linear-gradient(#14242bd9, #14242bd9),
+    var(--ui-dialog-panel) center / cover no-repeat #14242b;
   color: #c5cec5;
   border: 1px solid #9e936b;
   box-shadow: 0 30px 100px #0008;

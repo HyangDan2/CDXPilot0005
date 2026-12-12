@@ -20,7 +20,7 @@ export class EnvironmentView {
   private warnings = new Map<string, Phaser.GameObjects.Text>();
   constructor(scene: Phaser.Scene) {
     const floor = scene.add.graphics().setDepth(-20);
-    floor.fillStyle(0x344447).beginPath();
+    floor.fillStyle(0x344447, 0.55).beginPath();
     floor.moveTo(24, stageDepth(24)[0]);
     for (const p of depthProfile.slice(1)) floor.lineTo(p.x, p.minY);
     floor.lineTo(10800, 494).lineTo(24, 494).closePath().fillPath();

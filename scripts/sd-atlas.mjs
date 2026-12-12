@@ -178,21 +178,41 @@ const specs = {
   },
 };
 // v10 overrides preserve original source definitions for reproducible registration.
-Object.assign(specs, JSON.parse(fs.readFileSync('art/generated/sd-v10/registration.json', 'utf8')));
-Object.assign(specs, JSON.parse(fs.readFileSync('art/generated/sd-v11/registration.json', 'utf8')));
-Object.assign(specs, JSON.parse(fs.readFileSync('art/generated/sd-v12/registration.json', 'utf8')));
-// Localized authored hand-color corrections; v12 geometry and anchors retained.
-Object.assign(
-  specs,
-  JSON.parse(fs.readFileSync('art/generated/hand-fix-v13/registration.json', 'utf8')),
-);
-Object.assign(specs, JSON.parse(fs.readFileSync('art/generated/sd-v13/registration.json', 'utf8')));
+// Registration files are optional so a sparse checkout can pack only the
+// sheets whose sources are present (missing sheets keep their manifest entry).
+for (const registration of [
+  'art/generated/sd-v10/registration.json',
+  'art/generated/sd-v11/registration.json',
+  'art/generated/sd-v12/registration.json',
+  // Localized authored hand-color corrections; v12 geometry and anchors retained.
+  'art/generated/hand-fix-v13/registration.json',
+  'art/generated/sd-v13/registration.json',
+  // WO-EIRA-ART-01 R1.0 remaster: SD v14 player sheets + B03 enemy/boss sheets.
+  // Roots/scales re-measured in Phase C against the previous packed bounds so
+  // displayed size, frame counts/order, cell, origin and scale are preserved.
+  'art/generated/sd-v14/registration.json',
+]) {
+  if (fs.existsSync(registration))
+    Object.assign(specs, JSON.parse(fs.readFileSync(registration, 'utf8')));
+}
 const size = 512,
   origin = [192 / size, 420 / size];
 const manifest = { version: 3, size, origin, scale: 0.5, sheets: {} };
+const previousManifest = fs.existsSync('public/assets/sd-v3/manifest.json')
+  ? JSON.parse(fs.readFileSync('public/assets/sd-v3/manifest.json', 'utf8'))
+  : null;
 fs.mkdirSync('public/assets/sd-v3', { recursive: true });
 for (const [name, spec] of Object.entries(specs)) {
-  const source = PNG.sync.read(fs.readFileSync(spec.source ?? `art/generated/sd-v3/${name}.png`));
+  const sourcePath = spec.source ?? `art/generated/sd-v3/${name}.png`;
+  if (!fs.existsSync(sourcePath)) {
+    if (previousManifest?.sheets[name]) {
+      manifest.sheets[name] = previousManifest.sheets[name];
+      console.log(`Skipping ${name}: source ${sourcePath} not in checkout; manifest entry preserved.`);
+      continue;
+    }
+    throw Error(`${name}: missing source ${sourcePath} and no previous manifest entry`);
+  }
+  const source = PNG.sync.read(fs.readFileSync(sourcePath));
   const { parts, labels } = components(source);
   const large = parts
     .filter((p) => p.count > 2000 && p.bottom >= (spec.minSourceBottom ?? 0))
@@ -294,15 +314,23 @@ console.log(
   'Packed SD poses including expanded combo and restored idle frames; original RGBA preserved.',
 );
 
-// HUD uses the same original identity reference, cropped and nearest-neighbor scaled only.
-const original = PNG.sync.read(fs.readFileSync('art/generated/sd-v10/style-reference.png'));
-const portrait = new PNG({ width: 140, height: 160 });
-for (let y = 0; y < 160; y++)
-  for (let x = 0; x < 140; x++) {
-    const sx = 535 + Math.floor((x * 300) / 140),
-      sy = 295 + Math.floor((y * 343) / 160);
-    const si = (sy * original.width + sx) * 4,
-      di = (y * 140 + x) * 4;
-    original.data.copy(portrait.data, di, si, si + 4);
-  }
-fs.writeFileSync('public/assets/sd-v3/portrait.png', PNG.sync.write(portrait));
+// HUD portrait: WO-EIRA-ART-01 R1.0 remaster portrait (140x160) when present;
+// otherwise crop the original identity reference as before.
+if (fs.existsSync('art/generated/sd-v14/portrait.png')) {
+  const remaster = PNG.sync.read(fs.readFileSync('art/generated/sd-v14/portrait.png'));
+  if (remaster.width !== 140 || remaster.height !== 160)
+    throw Error(`sd-v14 portrait must be 140x160, got ${remaster.width}x${remaster.height}`);
+  fs.copyFileSync('art/generated/sd-v14/portrait.png', 'public/assets/sd-v3/portrait.png');
+} else if (fs.existsSync('art/generated/sd-v10/style-reference.png')) {
+  const original = PNG.sync.read(fs.readFileSync('art/generated/sd-v10/style-reference.png'));
+  const portrait = new PNG({ width: 140, height: 160 });
+  for (let y = 0; y < 160; y++)
+    for (let x = 0; x < 140; x++) {
+      const sx = 535 + Math.floor((x * 300) / 140),
+        sy = 295 + Math.floor((y * 343) / 160);
+      const si = (sy * original.width + sx) * 4,
+        di = (y * 140 + x) * 4;
+      original.data.copy(portrait.data, di, si, si + 4);
+    }
+  fs.writeFileSync('public/assets/sd-v3/portrait.png', PNG.sync.write(portrait));
+}
